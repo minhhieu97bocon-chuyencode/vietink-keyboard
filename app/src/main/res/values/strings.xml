@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VietInk Keyboard</string>
+    <string name="ime_name">VietInk (Viết tay tiếng Việt)</string>
+    <string name="subtype_vi">Tiếng Việt (Viết tay)</string>
+</resources>
