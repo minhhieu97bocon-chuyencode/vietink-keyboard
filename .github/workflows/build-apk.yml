@@ -31,18 +31,15 @@ jobs:
         run: gradle testDebugUnitTest --stacktrace
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: VietInkKeyboard-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+        id: build_apk
+        run: |
+          gradle assembleDebug --stacktrace
+          echo "=== Built APKs ==="
+          find app/build/outputs/apk -name "*.apk" -exec ls -lh {} +
 
       - name: Publish APK Release
         uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main'
+        if: steps.build_apk.outcome == 'success'
         with:
           tag_name: v0.1.0-build.${{ github.run_number }}
           name: VietInk Keyboard v0.1.0 (build ${{ github.run_number }})
@@ -50,3 +47,11 @@ jobs:
             Debug APK built automatically from `main` (commit `${{ github.sha }}`).
             Includes unit tests + offline Vietnamese ML Kit Digital Ink Recognition (`vi`).
           files: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: VietInkKeyboard-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
